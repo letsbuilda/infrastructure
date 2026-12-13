@@ -21,7 +21,7 @@ repos:
         # Vaulted values live in group_vars; keep a formatter away from ciphertext.
         exclude: compose.yaml|dependabot.yaml|^dns|^ansible/group_vars/
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 00eaed0068329eb6ca6bcb8de7b46c372d8d1c19  # frozen: 0.13.9
+    rev: 2eebb15a678f00f4bbce9fd2eea72aa5213b3dbd  # frozen: 0.13.15
     hooks:
       - id: uv-lock
   - repo: https://github.com/shellcheck-py/shellcheck-py
