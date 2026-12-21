@@ -32,7 +32,7 @@ cd /opt/letsbuilda/minecraft && sudo docker compose start
 
 The `backups` container archives `data/` once a day, uploads it to the private R2
 bucket `letsbuilda-minecraft-backups` as `world-<timestamp>.tar.gz`, and deletes
-archives older than 7 days. It skips jars, `cache/` and `logs/`; the server downloads
+archives older than 5 days. It skips jars, `cache/` and `logs/`; the server downloads
 the jars again on start. Each deploy fails if the bucket has no archive from the last
 50 hours.
 

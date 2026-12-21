@@ -86,7 +86,9 @@ services:
       BACKUP_INTERVAL: "24h"
       # Long enough for a cold start; RCON retries cover the rest
       INITIAL_DELAY: "5m"
-      PRUNE_BACKUPS_DAYS: "7"
+      # 5 daily archives plus the weekly export stay under R2's 10 GB free tier
+      # while the world compresses to about 1.3 GB
+      PRUNE_BACKUPS_DAYS: "5"
       # Reads the generated RCON password from /data/.rcon-cli.env
       RCON_HOST: "minecraft"
       # The image's defaults plus the RCON client's password files, which the
