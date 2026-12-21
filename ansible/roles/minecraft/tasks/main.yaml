@@ -103,3 +103,20 @@
     project_src: /opt/letsbuilda/minecraft/
     remove_orphans: true
     pull: always
+# A backup that stops uploading (an expired token, a full disk) is otherwise
+# silent until the day it is needed. 50 hours is two daily runs plus slack, so
+# a single missed run does not fail the deploy but a stalled sidecar does.
+- name: List recent backups in the bucket
+  community.docker.docker_compose_v2_exec:
+    project_src: /opt/letsbuilda/minecraft/
+    service: backups
+    command: sh -c 'rclone lsf --files-only --max-age 50h "r2:${RCLONE_DEST_DIR}"'
+  register: minecraft_recent_backups
+  changed_when: false
+- name: Fail when no backup has been uploaded in the last 50 hours
+  ansible.builtin.assert:
+    that: minecraft_recent_backups.stdout | trim | length > 0
+    fail_msg: >-
+      No backup newer than 50 hours in the R2 bucket. Check
+      `docker compose logs backups` on the host.
+    quiet: true

@@ -10,6 +10,8 @@ uv run ansible-playbook --diff --vault-password-file vault_password playbook.yam
 ```
 
 You connect as your own user and are prompted for your sudo (BECOME) password.
+Root cannot log in over SSH (`PermitRootLogin no`). In DigitalOcean's Droplet
+Console, enter your own username instead of the default `root`.
 The gitignored `ansible/vault_password` holds the vault password (see
 [Secrets](#secrets)); `--ask-vault-pass` prompts for it instead.
 
@@ -109,3 +111,8 @@ repo and nothing in CI fails when they drift — re-check them when auditing:
   Use the cloud firewall, not ufw: Docker publishes container ports through its own
   iptables chains, which are evaluated before ufw's rules — a host firewall silently
   does not cover port 25565.
+- DigitalOcean alert policies on the droplet (Monitoring, Create alert policy): disk
+  utilization above 80% for 5 minutes, and memory utilization above 90% for 5
+  minutes. The `monitoring` role installs the agent that reports both; without a
+  policy nothing alerts.
+- The R2 bucket for Minecraft backups, described in [Minecraft](minecraft.md#backups).
