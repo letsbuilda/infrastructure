@@ -1,7 +1,7 @@
 ---
-# The DigitalOcean metrics agent reports disk, memory and CPU so alert policies
+# The DigitalOcean metrics agent reports disk, memory and CPU so alert rules
 # can watch them; the droplet's built-in graphs only cover CPU, bandwidth and
-# disk I/O. The alert policies themselves live in the DigitalOcean control
+# disk I/O. The alert rules themselves live in the DigitalOcean control
 # panel (see docs/ansible.md).
 - name: Create apt keyrings directory
   ansible.builtin.file:

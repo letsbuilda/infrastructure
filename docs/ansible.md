@@ -111,8 +111,9 @@ repo and nothing in CI fails when they drift — re-check them when auditing:
   Use the cloud firewall, not ufw: Docker publishes container ports through its own
   iptables chains, which are evaluated before ufw's rules — a host firewall silently
   does not cover port 25565.
-- DigitalOcean alert policies on the droplet (Monitoring, Create alert policy): disk
-  utilization above 80% for 5 minutes, and memory utilization above 90% for 5
+- DigitalOcean alert rules for the droplet, created in Insights
+  (<https://cloud.digitalocean.com/insights/alerts>, Alert Rules, Create rule): disk
+  utilization above 80% over 5 minutes, and memory utilization above 90% over 5
   minutes. The `monitoring` role installs the agent that reports both; without a
-  policy nothing alerts.
+  rule nothing alerts.
 - The R2 bucket for Minecraft backups, described in [Minecraft](minecraft.md#backups).
