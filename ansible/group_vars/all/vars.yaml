@@ -1,2 +1,4 @@
 ---
 repo_root: '{{ playbook_dir }}/..'
+# Not a secret; it is part of the R2 endpoint URL
+cloudflare_account_id: d00fed20183c687951701bd3667358b2
