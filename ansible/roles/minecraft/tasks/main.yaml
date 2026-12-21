@@ -18,6 +18,15 @@
     owner: letsbuilda
     group: letsbuilda
     mode: '0750'
+# Scratch space where the backups container builds each archive before
+# uploading it to R2; same reason as the data directory
+- name: Create the backup scratch directory
+  ansible.builtin.file:
+    path: /opt/letsbuilda/minecraft/backups
+    state: directory
+    owner: letsbuilda
+    group: letsbuilda
+    mode: '0700'
 # A missing bind mount source becomes an empty root-owned dir; on a read-only
 # mount that means the patch silently does not apply
 - name: Create the patch definitions directory
@@ -71,7 +80,7 @@
     group: letsbuilda
     mode: '0600'
 # no_log because CI runs with --diff, which would otherwise print the rendered
-# file — bot token included — into the Actions log of a public repository.
+# file — bot token and R2 keys included — into the Actions log of a public repository.
 # GitHub masks secrets.* values, but the decrypted token is a value it has
 # never seen and will not redact.
 - name: Create the .env file
@@ -80,6 +89,10 @@
       MINECRAFT_UID={{ ansible_facts.getent_passwd['letsbuilda'][1] }}
       MINECRAFT_GID={{ ansible_facts.getent_passwd['letsbuilda'][2] }}
       DISCORDSRV_TOKEN={{ discordsrv_bot_token }}
+      R2_BUCKET={{ minecraft_backup_r2_bucket }}
+      R2_ENDPOINT=https://{{ cloudflare_account_id }}.r2.cloudflarestorage.com
+      R2_ACCESS_KEY_ID={{ minecraft_backup_r2_access_key_id }}
+      R2_SECRET_ACCESS_KEY={{ minecraft_backup_r2_secret_access_key }}
     dest: /opt/letsbuilda/minecraft/.env
     owner: letsbuilda
     group: letsbuilda
