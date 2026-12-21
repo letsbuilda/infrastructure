@@ -73,7 +73,16 @@ Check the world in game, then remove `data.old` and the archive in `backups/`.
 
 ## Exporting the world
 
-To give someone the world without the rest of `data/`:
+The `world-export` container archives `data/world` alone once a week, uploads it to
+`exports/` in the same bucket and posts a download link to Discord through the
+`minecraft_discord_webhook_url` webhook in the vault. The link is signed with the
+bucket key and works for 7 days; the bucket stays private. For a fresh export now,
+`sudo docker compose restart world-export` and wait 20 minutes.
+
+The same webhook gets a message when either backup fails. Whoever can see that
+channel can download the world, so point the webhook at a players-only channel.
+
+To make one by hand instead:
 
 ```
 cd /opt/letsbuilda/minecraft

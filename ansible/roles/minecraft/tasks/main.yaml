@@ -27,6 +27,22 @@
     owner: letsbuilda
     group: letsbuilda
     mode: '0700'
+- name: Create the backup hook directory
+  ansible.builtin.file:
+    path: /opt/letsbuilda/minecraft/scripts
+    state: directory
+    owner: letsbuilda
+    group: letsbuilda
+    mode: '0750'
+# Mounted read-only into both backup containers, which run it after each
+# backup; it has to be executable by the container's user
+- name: Create the backup hook
+  ansible.builtin.copy:
+    src: scripts/announce.sh
+    dest: /opt/letsbuilda/minecraft/scripts/announce.sh
+    owner: letsbuilda
+    group: letsbuilda
+    mode: '0750'
 # A missing bind mount source becomes an empty root-owned dir; on a read-only
 # mount that means the patch silently does not apply
 - name: Create the patch definitions directory
@@ -80,7 +96,7 @@
     group: letsbuilda
     mode: '0600'
 # no_log because CI runs with --diff, which would otherwise print the rendered
-# file — bot token and R2 keys included — into the Actions log of a public repository.
+# file — bot token, R2 keys and webhook URL included — into the Actions log of a public repository.
 # GitHub masks secrets.* values, but the decrypted token is a value it has
 # never seen and will not redact.
 - name: Create the .env file
@@ -93,6 +109,7 @@
       R2_ENDPOINT=https://{{ cloudflare_account_id }}.r2.cloudflarestorage.com
       R2_ACCESS_KEY_ID={{ minecraft_backup_r2_access_key_id }}
       R2_SECRET_ACCESS_KEY={{ minecraft_backup_r2_secret_access_key }}
+      DISCORD_WEBHOOK_URL={{ minecraft_discord_webhook_url }}
     dest: /opt/letsbuilda/minecraft/.env
     owner: letsbuilda
     group: letsbuilda

@@ -103,7 +103,54 @@ services:
       RCLONE_CONFIG_R2_ACCESS_KEY_ID: "${R2_ACCESS_KEY_ID:?}"
       RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: "${R2_SECRET_ACCESS_KEY:?}"
       RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+      # Reports a failed backup to Discord; says nothing when one succeeds
+      POST_BACKUP_SCRIPT_FILE: "/scripts/announce.sh"
+      DISCORD_WEBHOOK_URL: "${DISCORD_WEBHOOK_URL:?}"
     volumes:
       - "./data:/data:ro"
       # Scratch space for the archive before upload
       - "./backups:/backups"
+      - "./scripts:/scripts:ro"
+  # Weekly archive of the world folder alone, for players to download. The
+  # full backup above is never shared: it holds the login plugin's password
+  # store. After each upload the hook posts a link to Discord, signed with the
+  # bucket key and valid for 7 days, so the bucket itself stays private. The
+  # next run's prune removes the previous archive as its link expires.
+  # The interval counts from container start, so a restart exports again.
+  world-export:
+    image: itzg/mc-backup:2026.12.3@sha256:2ab7e6fc9565ad99df4ab6fac512211188ac055c3d136c781ed30567b1e41ae6
+    user: "${MINECRAFT_UID:?}:${MINECRAFT_GID:?}"
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    pids_limit: 128
+    depends_on:
+      - minecraft
+    environment:
+      BACKUP_METHOD: "rclone"
+      BACKUP_NAME: "letsbuilda-world"
+      BACKUP_INTERVAL: "7d"
+      # After the full backup's first run. Both containers also lock the shared
+      # scratch directory, so they never archive at the same time.
+      INITIAL_DELAY: "20m"
+      PRUNE_BACKUPS_DAYS: "7"
+      RCON_HOST: "minecraft"
+      INCLUDES: "world"
+      RCLONE_REMOTE: "r2"
+      RCLONE_DEST_DIR: "${R2_BUCKET:?}/exports"
+      RCLONE_CONFIG_R2_TYPE: "s3"
+      RCLONE_CONFIG_R2_PROVIDER: "Cloudflare"
+      RCLONE_CONFIG_R2_ENDPOINT: "${R2_ENDPOINT:?}"
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: "${R2_ACCESS_KEY_ID:?}"
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: "${R2_SECRET_ACCESS_KEY:?}"
+      RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+      POST_BACKUP_SCRIPT_FILE: "/scripts/announce.sh"
+      ANNOUNCE_DOWNLOAD: "true"
+      DISCORD_WEBHOOK_URL: "${DISCORD_WEBHOOK_URL:?}"
+    volumes:
+      - "./data:/data:ro"
+      - "./backups:/backups"
+      - "./scripts:/scripts:ro"
