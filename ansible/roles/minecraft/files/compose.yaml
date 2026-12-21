@@ -61,3 +61,46 @@ services:
     volumes:
       - "./data:/data"
       - "./patches:/patches:ro"
+  # Daily world backup to the R2 bucket. It pauses autosave over RCON
+  # (save-off, save-all flush), tars /data, uploads the archive with rclone and
+  # deletes the local copy, then removes archives in the bucket older than
+  # PRUNE_BACKUPS_DAYS. The bucket also has a lifecycle rule as a backstop, so
+  # storage stays bounded even if this container stops pruning.
+  backups:
+    image: itzg/mc-backup:2026.12.3@sha256:2ab7e6fc9565ad99df4ab6fac512211188ac055c3d136c781ed30567b1e41ae6
+    user: "${MINECRAFT_UID:?}:${MINECRAFT_GID:?}"
+    restart: unless-stopped
+    security_opt:
+      - "no-new-privileges:true"
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    pids_limit: 128
+    depends_on:
+      - minecraft
+    environment:
+      BACKUP_METHOD: "rclone"
+      BACKUP_INTERVAL: "24h"
+      # Long enough for a cold start; RCON retries cover the rest
+      INITIAL_DELAY: "5m"
+      PRUNE_BACKUPS_DAYS: "7"
+      # Reads the generated RCON password from /data/.rcon-cli.env
+      RCON_HOST: "minecraft"
+      # The image's defaults plus the RCON client's password files, which the
+      # server regenerates on start
+      EXCLUDES: "*.jar,cache,logs,*.tmp,.rcon-cli.env,.rcon-cli.yaml"
+      RCLONE_REMOTE: "r2"
+      RCLONE_DEST_DIR: "${R2_BUCKET:?}"
+      # rclone builds the "r2" remote from these instead of an rclone.conf.
+      # The token is scoped to one bucket with object read/write only, so it
+      # cannot check or create buckets.
+      RCLONE_CONFIG_R2_TYPE: "s3"
+      RCLONE_CONFIG_R2_PROVIDER: "Cloudflare"
+      RCLONE_CONFIG_R2_ENDPOINT: "${R2_ENDPOINT:?}"
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: "${R2_ACCESS_KEY_ID:?}"
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: "${R2_SECRET_ACCESS_KEY:?}"
+      RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+    volumes:
+      - "./data:/data:ro"
+      # Scratch space for the archive before upload
+      - "./backups:/backups"

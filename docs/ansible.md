@@ -28,19 +28,23 @@ strict host key checking enabled. The vault password comes from the
 
 ## Secrets
 
-Secrets that have to reach a host live in `ansible/group_vars/all.yaml`,
-encrypted per value:
+Secrets that have to reach a host live in `ansible/group_vars/all/vault.yaml`,
+a single file encrypted whole with Ansible Vault. Plain variables sit beside it
+in `ansible/group_vars/all/vars.yaml`.
 
 ```
 cd ansible
-uv run ansible-vault encrypt_string \
-  --vault-password-file vault_password --stdin-name my_secret
+uv run ansible-vault edit --vault-password-file vault_password group_vars/all/vault.yaml
+uv run ansible-vault view --vault-password-file vault_password group_vars/all/vault.yaml
 ```
 
-Per value rather than whole-file, so the rest of the file stays lintable and
-diffs stay reviewable. The tradeoff is that `ansible-vault rekey` does not work
-on inline values: rotating the vault password means re-encrypting every value
-and updating the `ANSIBLE_VAULT_PASSWORD` secret in the same change.
+To rotate the vault password, run `ansible-vault rekey` on the file with
+`--new-vault-password-file`, and update the `ANSIBLE_VAULT_PASSWORD` secret in
+the same change.
+
+The `Lint` workflow never has the vault password. `ansible-lint` and
+`--syntax-check` both pass without it: they skip the encrypted file with a
+warning rather than fail.
 
 Any task that writes a secret to a host needs `no_log: true` — CI runs with
 `--diff` and this repository's Actions logs are public.
