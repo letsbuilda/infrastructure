@@ -18,6 +18,17 @@
     group: root
     mode: '0440'
     validate: /usr/sbin/visudo -cf %s
+# Created by hand on the first host; managed here so a rebuilt host has it.
+# The password and authorized_keys are deliberately not managed: set them
+# from the console after a rebuild. Root cannot log in over SSH, so this is
+# the account for interactive work.
+- name: Create the bradleyreynolds admin user
+  ansible.builtin.user:
+    name: bradleyreynolds
+    shell: /bin/bash
+    create_home: true
+    groups: [sudo]
+    append: true
 - name: Create the docker group
   ansible.builtin.group:
     name: docker

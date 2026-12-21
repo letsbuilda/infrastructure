@@ -1,0 +1,42 @@
+---
+# The DigitalOcean metrics agent reports disk, memory and CPU so alert policies
+# can watch them; the droplet's built-in graphs only cover CPU, bandwidth and
+# disk I/O. The alert policies themselves live in the DigitalOcean control
+# panel (see docs/ansible.md).
+- name: Create apt keyrings directory
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: '0755'
+- name: Add the DigitalOcean agent GPG apt key
+  ansible.builtin.get_url:
+    url: https://repos.insights.digitalocean.com/sonar-agent.asc
+    dest: /etc/apt/keyrings/digitalocean-agent.asc
+    mode: '0644'
+    checksum: sha256:3512dfaff8deece256701d67a2bb0ebdba24c5b4bb760427d345c384f46e99ae
+# DigitalOcean's own install script (and the "Monitoring" box at droplet
+# creation) writes this file with a different Signed-By path. Two entries for
+# one repository with different keys make every apt update fail.
+- name: Remove the install script's repository entry
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/digitalocean-agent.list
+    state: absent
+- name: Add the DigitalOcean agent repository
+  ansible.builtin.deb822_repository:
+    name: digitalocean-agent
+    types: [deb]
+    uris: [https://repos.insights.digitalocean.com/apt/do-agent]
+    suites: [main]
+    components: [main]
+    signed_by: /etc/apt/keyrings/digitalocean-agent.asc
+    state: present
+- name: Install the DigitalOcean agent
+  ansible.builtin.apt:
+    name: do-agent
+    state: latest
+    update_cache: true
+- name: Enable and start the DigitalOcean agent
+  ansible.builtin.systemd_service:
+    name: do-agent.service
+    enabled: true
+    state: started

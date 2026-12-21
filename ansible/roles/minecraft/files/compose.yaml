@@ -5,6 +5,9 @@ services:
     stdin_open: true
     user: "${MINECRAFT_UID:?}:${MINECRAFT_GID:?}"
     restart: unless-stopped
+    # Compose's default is 10 seconds, then SIGKILL. The image stops the server
+    # over RCON on SIGTERM, and a full world save can take longer than that.
+    stop_grace_period: 60s
     security_opt:
       - "no-new-privileges:true"
     cap_drop:
