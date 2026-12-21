@@ -1,4 +1,4 @@
 ---
 # Private R2 bucket for the daily world backups. Its access key and the
-# Cloudflare account ID come from group_vars.
+# Cloudflare account ID come from group_vars/all/.
 minecraft_backup_r2_bucket: letsbuilda-minecraft-backups
